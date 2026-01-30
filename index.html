@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finance SaaS</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Animations -->
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+</head>
+
+<body class="bg-gradient-to-br from-green-600 to-yellow-400 min-h-screen flex justify-center">
+
+  <div class="w-full max-w-md p-4 text-white">
+
+    <!-- HEADER -->
+    <h1 class="text-xl font-bold mb-4 text-center">Finance SaaS</h1>
+
+    <!-- SALDO -->
+    <div class="bg-white text-black rounded-2xl p-5 shadow-xl mb-4">
+      <p class="text-sm text-gray-500">Saldo do mês</p>
+      <h2 id="balance" class="text-3xl font-bold text-green-600">R$ 0,00</h2>
+
+      <div class="flex gap-3 mt-4">
+        <button onclick="addIncome()" class="flex-1 bg-green-600 text-white py-4 rounded-xl text-lg flex justify-center items-center gap-2 active:scale-95 transition">
+          <i data-lucide="plus"></i> Receita
+        </button>
+        <button onclick="addExpense()" class="flex-1 bg-red-500 text-white py-4 rounded-xl text-lg flex justify-center items-center gap-2 active:scale-95 transition">
+          <i data-lucide="minus"></i> Gasto
+        </button>
+      </div>
+
+      <p id="message" class="mt-3 text-center font-medium"></p>
+    </div>
+
+    <!-- GRÁFICO -->
+    <div class="bg-white text-black rounded-2xl p-4 shadow">
+      <p class="font-semibold mb-2">Gastos por categoria</p>
+      <canvas id="chart"></canvas>
+    </div>
+
+  </div>
+
+<script>
+lucide.createIcons();
+
+let items = [];
+
+const categories = [
+  "Alimentação",
+  "Lazer",
+  "Moradia",
+  "Transporte",
+  "Assinaturas",
+  "Saúde",
+  "Outros"
+];
+
+const msgIncome = [
+  "💰 Dinheiro entrou!",
+  "📈 Saldo subindo!",
+  "🔥 Caixa feliz!",
+  "🚀 Receita confirmada!",
+  "👏 Boa entrada!"
+];
+
+const msgExpense = [
+  "💸 Gastou… mas tá controlado!",
+  "⚠️ Olho no orçamento!",
+  "😅 Esse saiu do caixa!",
+  "📉 Saldo mexeu",
+  "🧾 Gasto registrado!"
+];
+
+const ctx = document.getElementById("chart");
+const chart = new Chart(ctx, {
+  type: "pie",
+  data: {
+    labels: categories,
+    datasets: [{
+      data: Array(categories.length).fill(0),
+      backgroundColor: ["#16a34a","#22c55e","#4ade80","#fde047","#facc15","#86efac","#bbf7d0"]
+    }]
+  }
+});
+
+function updateUI() {
+  const income = items.filter(i => i.type === "income").reduce((a,b)=>a+b.value,0);
+  const expense = items.filter(i => i.type === "expense").reduce((a,b)=>a+b.value,0);
+  const balance = income - expense;
+
+  document.getElementById("balance").innerText =
+    `R$ ${balance.toFixed(2).replace('.', ',')}`;
+
+  categories.forEach((cat, i) => {
+    chart.data.datasets[0].data[i] =
+      items.filter(it => it.category === cat && it.type === "expense")
+           .reduce((a,b)=>a+b.value,0);
+  });
+
+  chart.update();
+}
+
+function addIncome() {
+  const value = Number(prompt("Valor da receita:"));
+  const category = prompt(`Categoria:\n${categories.join(", ")}`);
+  if (!value || !category) return;
+
+  items.push({ value, category, type: "income" });
+  showMessage(msgIncome);
+  updateUI();
+}
+
+function addExpense() {
+  const value = Number(prompt("Valor do gasto:"));
+  const category = prompt(`Categoria:\n${categories.join(", ")}`);
+  if (!value || !category) return;
+
+  items.push({ value, category, type: "expense" });
+  showMessage(msgExpense);
+  updateUI();
+}
+
+function showMessage(list) {
+  const el = document.getElementById("message");
+  el.innerText = list[Math.floor(Math.random() * list.length)];
+  gsap.fromTo(el, {opacity:0, y:10}, {opacity:1, y:0});
+}
+</script>
+
+</body>
+</html>
